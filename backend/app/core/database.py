@@ -7,6 +7,7 @@ from sqlalchemy.engine import Engine, URL
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.environment import load_environment
+from app.core.sqlite_support import configure_sqlite_engine
 
 
 # Runtime database objects
@@ -20,25 +21,41 @@ _owns_engine = False
 _database_lock = RLock()
 
 
+def build_database_url(database_path: Path) -> URL:
+    """
+    Build the SQLite URL for an already validated database path.
+
+    The path must come from ``load_environment()``. No engine is created and
+    no connection is opened, so offline migration generation can use this
+    directly.
+    """
+
+    return URL.create(
+        drivername="sqlite",
+        database=str(Path(database_path)),
+    )
+
+
 def create_database_engine() -> Engine:
     """
     Create a SQLAlchemy engine using validated ACSIP configuration.
+
+    Every connection from the returned engine applies the ACSIP SQLite
+    policy (foreign keys on, WAL, busy timeout); see
+    ``app.core.sqlite_support``.
     """
 
     environment, database_path = load_environment()
 
-    database_path = Path(database_path)
+    database_url = build_database_url(database_path)
 
-    database_url = URL.create(
-        drivername="sqlite",
-        database=str(database_path),
-    )
-
-    return create_engine(
+    database_engine = create_engine(
         database_url,
         connect_args={"check_same_thread": False},
         echo=(environment == "test"),
     )
+
+    return configure_sqlite_engine(database_engine)
 
 
 def create_session_factory(
