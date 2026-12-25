@@ -41,3 +41,11 @@ desktop.ini
 # Temporary files
 *.tmp
 *.bak
+
+# SQLite write-ahead log files
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm

@@ -1,0 +1,8 @@
+# Direct backend dependencies, pinned to the versions in .venv
+# Runtime
+fastapi==0.166.0
+sqlalchemy==2.1.10
+alembic==1.20.1
+
+# Tests
+pytest==9.2.0
